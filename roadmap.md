@@ -165,4 +165,8 @@
 - [x] Preserve manual withdrawal/horse fulfillment and verified payment requirements; 38 focused tests pass. Real notification/payment fulfillment still requires the owner's Telegram launch and wallet approval.
 - [x] Identify the current Telegram community owner: verified @HASSAWY through Telegram, with no stored additional Telegram admins.
 - [x] Send the owner the configured receiving TON wallet address.
-- [ ] Publish the completed changes and switch the bot webhook/menu and public wallet links to this project's published origin — explicitly authorized by the owner now.
+- [ ] Publish the completed changes and switch the bot webhook/menu and public wallet links to this project's published origin — the owner requested publication, then rejected the publish approval; no deployment or bot switch occurred. Wait for renewed approval.
+
+## Running horses on Home
+- [x] Replace Home's moving geometric objects with three articulated running glass horses; preserve other screens and reduced-motion/gameplay safeguards.
+- [ ] Check moving, visible horses on phone and desktop, then publish — owner renewed publication approval after this change.

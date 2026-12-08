@@ -73,3 +73,4 @@ use the editor.
 - Hide the horse dialog and withdrawal drawer during TON wallet approval so their modal focus locks cannot block the wallet's controls; restore them after success or cancellation.
 - Practice uses a 60 Hz interpolated clock; freeze decorative 3D during canvas play to save mobile frames.
 - Manual-request Telegram notifications use service-only per-request/phase/recipient leases and delivery records; authenticated history refresh retries failures while settled requests are excluded.
+- Home's decorative stage uses articulated running horse geometry with the shared glass material and animation clock; other screen variants keep their own figures.

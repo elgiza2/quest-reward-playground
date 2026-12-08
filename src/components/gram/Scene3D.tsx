@@ -3,6 +3,7 @@ import { useLocation } from "@tanstack/react-router";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { cssColorToRgb } from "@/lib/css-color";
+import { buildRunningHorses } from './RunningHorses';
 
 /**
  * Shared 3D stage for the whole bot: one real WebGL glass object refracting a
@@ -150,6 +151,7 @@ type Variant = {
 };
 
 function buildVariant(name: VariantName, material: THREE.Material): Variant {
+  if (name === 'home') return buildRunningHorses(material);
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
   const parts: { mesh: THREE.Mesh; spec: PartSpec }[] = [];
@@ -320,6 +322,7 @@ export function Scene3D() {
     const pivot = new THREE.Group();
     const spinner = new THREE.Group();
     spinner.rotation.set(-0.4, 0.6, 0.16);
+    if (variantFor(pathnameRef.current) === 'home') spinner.rotation.set(0, -0.22, 0);
     pivot.add(spinner);
     scene.add(pivot);
 
@@ -359,6 +362,10 @@ export function Scene3D() {
       );
       const span = Math.min(height * (compact ? 0.5 : 0.42), width * (compact ? 0.62 : 0.34));
       pivot.scale.setScalar((span / height) * visibleHeight);
+      if (variant.name === 'home') {
+        pivot.position.set(0, visibleHeight * 0.23, 0);
+        pivot.scale.multiplyScalar(compact ? 0.29 : 0.22);
+      }
     };
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -411,6 +418,9 @@ export function Scene3D() {
         variant = buildVariant(next, glassMaterial);
         variant.update(0.6, 0);
         spinner.add(variant.group);
+        if (next === 'home') spinner.rotation.set(0, -0.22, 0);
+        else spinner.rotation.set(-0.4, 0.6, 0.16);
+        layout();
         if (calm) draw();
       },
     };
@@ -427,8 +437,10 @@ export function Scene3D() {
       camera.position.x = pointer.x * 0.55;
       camera.position.y = -pointer.y * 0.4;
       camera.lookAt(0, 0, 0);
-      spinner.quaternion.premultiply(q.setFromAxisAngle(Y, dt * 0.22));
-      spinner.quaternion.premultiply(q.setFromAxisAngle(X, dt * 0.07));
+      if (variant.name !== 'home') {
+        spinner.quaternion.premultiply(q.setFromAxisAngle(Y, dt * 0.22));
+        spinner.quaternion.premultiply(q.setFromAxisAngle(X, dt * 0.07));
+      }
       variant.update(elapsed, dt);
       draw();
     };
