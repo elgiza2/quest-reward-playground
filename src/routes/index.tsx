@@ -10,6 +10,7 @@ import { formatUsd, GRAM_SWAP_URL, pricesQuery, usePrices } from '@/lib/gram-pri
 import { COIN_SYMBOL, dailyMiningCap, nextSessionReward, REFERRAL_USD, SESSION_MS, sessionProgress } from '@/lib/mining';
 import { serverImages } from '@/lib/server-images';
 import { haptic } from '@/lib/telegram';
+import { DailyWheelCard } from '@/components/wheel/DailyWheelCard';
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
     { title: 'STONE — Mining Overview' }, { name: 'description', content: 'Your STONE account: X mining, arcade, collectible horses, tasks and TON purchases.' },
@@ -27,7 +28,7 @@ function HomePage() {
   const remaining = mining ? Math.max(0, SESSION_MS - (now - (state.sessionStartedAt ?? now))) : 0;
   const dailyCap = dailyMiningCap(state);
   const ratio = Math.min(1, Math.max(0, mining ? progress : minedToday / dailyCap));
-  return <AppScreen home><UserHeader balance={state.coins}/><div className="editorial-home-layout">
+  return <AppScreen home><UserHeader balance={state.coins}/><DailyWheelCard state={state} now={now} /><div className="editorial-home-layout">
     <GlassHero onStart={() => document.getElementById('mining')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
     <div className="home-ledger-grid" id="mining"><div className="poster-nft"><img src={serverImages[0]?.url} alt="Black onyx horse sculpture with gold veins" loading="lazy" /><span className="poster-edition">X / VOL. 01</span><span className="poster-title">Royal Stallion</span></div>
     <section><div className="editorial-ledger"><p className="editorial-kicker mb-4 text-muted-foreground">TOTAL BALANCE</p><p className="balance">{liveCoins.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}<span className="ml-2 text-xl text-primary">{COIN_SYMBOL}</span></p><p className="mt-2 text-sm text-muted-foreground">≈ {usd != null ? formatUsd(usd) : '$—'}</p></div>

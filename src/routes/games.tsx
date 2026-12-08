@@ -17,6 +17,8 @@ import { videoCovers } from '@/lib/video-covers';
 import { serverImages } from '@/lib/server-images';
 import { GameCoverImage } from '@/components/games/GameCoverImage';
 import { useTiltGroup } from '@/lib/tilt';
+import { DailyWheelCard } from '@/components/wheel/DailyWheelCard';
+import { Link } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/games')({
   head: () => ({ meta: [
@@ -47,6 +49,8 @@ function GamesPage() {
   return <AppScreen><UserHeader balance={state.coins}/>
     {open ? <><div className="mb-4 flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Back to games" onClick={() => setOpen(null)}><ArrowLeft/></Button><h1 className="text-3xl">{videoGame(open)?.name}</h1></div><VideoGame key={open} game={open} rewardAvailable={rewardAvailable} onExit={() => setOpen(null)} onStart={start} onFinish={async (score, proof) => { if (proof.runId === 'practice') return; const result = await finish({ data: { initData: getWebApp()?.initData ?? '', score, ...proof } }); client.setQueryData(['lumi-mining'], result); }}/></> : <>
       <section className="arcade-feature"><div className="arcade-feature-copy"><p className="editorial-kicker">STONE / ISSUE 18</p><h1>PLAY<br />IT HARD.</h1><Button variant="secondary" onClick={() => setOpen('plane')}><Play />Sky Boom<ArrowUpRight /></Button></div>{serverImages[2] && <GameCoverImage src={serverImages[2].url} alt="Chrome Charger horse sculpture" eager />}</section>
+      <DailyWheelCard state={state} now={now} />
+      <Link to="/hasawi" className="hasawi-card" aria-label="Play Hasawi Horse"><div className="min-w-0"><p className="editorial-kicker text-accent">NEW GAME</p><p className="mt-1 font-display text-2xl">Hasawi Horse</p><p className="mt-1 text-xs text-muted-foreground">Gallop the desert, jump the fences, grab the dates</p></div><span className="text-5xl" aria-hidden>🐎</span></Link>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3 text-xs"><span className="flex items-center gap-2"><Ticket className="size-4 text-primary"/>18 games · {rewardAvailable ? 'Ad before every rewarded play' : 'Practice available'}</span><span className="text-muted-foreground">{earned.toFixed(2)} / {GAME_DAILY_CAP} X today</span></div>
       {!ads.checking && !ads.available && <p className="mb-5 text-xs text-muted-foreground">Rewarded ads unavailable. Practice scores are not withdrawable.</p>}
       <div ref={tiltRef} className="arcade-catalog">{VIDEO_GAMES.map((game, index) => <Button key={game.id} variant="ghost" className="arcade-entry" onClick={() => setOpen(game.id)} aria-label={`Open ${game.name}`}><div className="arcade-cover"><GameCoverImage src={videoCovers[game.id].url} alt={`${game.name} gameplay`} eager={index < 4}/><span className="arcade-cover-number">STONE / {String(index + 1).padStart(2, '0')}</span><span className="arcade-cover-name">{game.name}</span></div><div className="arcade-entry-meta"><span>{game.tag}</span><ArrowUpRight className="size-3"/></div></Button>)}</div>

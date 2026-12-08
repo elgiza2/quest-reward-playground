@@ -92,6 +92,9 @@ export interface MiningState {
   feePaid: boolean;
   gamesEarnedToday: number;
   gamesDay: string;
+  wheelDay?: string; // UTC day of the last daily wheel spin
+  wheelStreak?: number;
+  wheelLast?: number;
   serverPurchases: ServerPurchase[]; // Local wallet submissions, NOT chain-verified payout entitlements.
 }
 

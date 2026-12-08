@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R101RouteImport } from './routes/101'
 import { Route as GamesRouteImport } from './routes/games'
+import { Route as HasawiRouteImport } from './routes/hasawi'
 import { Route as ReferRouteImport } from './routes/refer'
 import { Route as ServersRouteImport } from './routes/servers'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TonconnectManifestDotjsonRouteImport } from './routes/tonconnect-manifest[.]json'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as WheelRouteImport } from './routes/wheel'
 import { Route as ApiPublicTonconnectManifestDotjsonRouteImport } from './routes/api/public/tonconnect-manifest[.]json'
 import { Route as ApiPublicAdsPostbackRouteImport } from './routes/api/public/ads/postback'
 import { Route as ApiPublicJobsDailyPostRouteImport } from './routes/api/public/jobs/daily-post'
@@ -36,6 +38,11 @@ const R101Route = R101RouteImport.update({
 const GamesRoute = GamesRouteImport.update({
   id: '/games',
   path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HasawiRoute = HasawiRouteImport.update({
+  id: '/hasawi',
+  path: '/hasawi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferRoute = ReferRouteImport.update({
@@ -69,6 +76,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WheelRoute = WheelRouteImport.update({
+  id: '/wheel',
+  path: '/wheel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTonconnectManifestDotjsonRoute =
   ApiPublicTonconnectManifestDotjsonRouteImport.update({
     id: '/api/public/tonconnect-manifest.json',
@@ -96,12 +108,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/hasawi': typeof HasawiRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
+  '/wheel': typeof WheelRoute
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
@@ -111,12 +125,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/hasawi': typeof HasawiRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
+  '/wheel': typeof WheelRoute
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
@@ -127,12 +143,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/hasawi': typeof HasawiRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
+  '/wheel': typeof WheelRoute
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
@@ -144,12 +162,14 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/hasawi'
     | '/refer'
     | '/servers'
     | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
+    | '/wheel'
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
@@ -159,12 +179,14 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/hasawi'
     | '/refer'
     | '/servers'
     | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
+    | '/wheel'
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
@@ -174,12 +196,14 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/hasawi'
     | '/refer'
     | '/servers'
     | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
+    | '/wheel'
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
@@ -190,12 +214,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R101Route: typeof R101Route
   GamesRoute: typeof GamesRoute
+  HasawiRoute: typeof HasawiRoute
   ReferRoute: typeof ReferRoute
   ServersRoute: typeof ServersRoute
   ShopRoute: typeof ShopRoute
   TasksRoute: typeof TasksRoute
   TonconnectManifestDotjsonRoute: typeof TonconnectManifestDotjsonRoute
   WalletRoute: typeof WalletRoute
+  WheelRoute: typeof WheelRoute
   ApiPublicTonconnectManifestDotjsonRoute: typeof ApiPublicTonconnectManifestDotjsonRoute
   ApiPublicAdsPostbackRoute: typeof ApiPublicAdsPostbackRoute
   ApiPublicJobsDailyPostRoute: typeof ApiPublicJobsDailyPostRoute
@@ -223,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games'
       preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hasawi': {
+      id: '/hasawi'
+      path: '/hasawi'
+      fullPath: '/hasawi'
+      preLoaderRoute: typeof HasawiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refer': {
@@ -267,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wheel': {
+      id: '/wheel'
+      path: '/wheel'
+      fullPath: '/wheel'
+      preLoaderRoute: typeof WheelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tonconnect-manifest.json': {
       id: '/api/public/tonconnect-manifest.json'
       path: '/api/public/tonconnect-manifest.json'
@@ -302,12 +342,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R101Route: R101Route,
   GamesRoute: GamesRoute,
+  HasawiRoute: HasawiRoute,
   ReferRoute: ReferRoute,
   ServersRoute: ServersRoute,
   ShopRoute: ShopRoute,
   TasksRoute: TasksRoute,
   TonconnectManifestDotjsonRoute: TonconnectManifestDotjsonRoute,
   WalletRoute: WalletRoute,
+  WheelRoute: WheelRoute,
   ApiPublicTonconnectManifestDotjsonRoute:
     ApiPublicTonconnectManifestDotjsonRoute,
   ApiPublicAdsPostbackRoute: ApiPublicAdsPostbackRoute,

@@ -134,3 +134,10 @@
 ## Shop item artwork refresh
 - [x] Replace all three shop item clips and posters with new dark-glass renders (crate, tickets, horse energy) served as CDN asset pointers; prices, product ids, checkout and reward logic untouched.
 - [x] Verify the shop on phone: three cards show the new clips at 16:9, tags CRATE / 01, TICKETS / 02, ENERGY / 03, odds and prices readable, buy buttons clickable, no page errors; 13 shop tests pass.
+
+## Daily wheel and Hasawi Horse
+- [x] Daily Lucky Wheel (/wheel): one server-rolled spin per UTC day, prize set changes daily, 7-day streak doubles; featured on home and games.
+- [x] Hasawi Horse (/hasawi): desert horse runner with local best score.
+- [ ] Add a "Spin the wheel" button / daily reminder to the bot messages — waits on publishing the new address.
+- [x] Payment wallet changed to the owner's new TON address.
+- [ ] Restore the tasks list to the owner's previous tasks.
