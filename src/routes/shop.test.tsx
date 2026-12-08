@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initialMiningState } from '@/lib/mining';
+import { SHOP_PRODUCTS } from '@/lib/shop';
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(), verify: vi.fn(), read: vi.fn(), send: vi.fn(), openModal: vi.fn(),
@@ -36,6 +37,23 @@ beforeEach(() => {
 afterEach(() => { cleanup(); client.clear(); vi.useRealTimers(); });
 
 describe('store payment recovery', () => {
+  it.each(SHOP_PRODUCTS)('submits the $id product to the TON wallet', async product => {
+    const index = SHOP_PRODUCTS.findIndex(item => item.id === product.id);
+    const amount = String(Math.round(product.ton * 1e9));
+    mocks.create.mockResolvedValue({ id: `order-${product.id}`, transaction: {
+      validUntil: 1000, messages: [{ address: 'merchant', amount, payload: product.id }],
+    } });
+    render(<QueryClientProvider client={client}><ShopPage /></QueryClientProvider>);
+    const button = screen.getAllByRole('button', { name: 'Buy now' })[index];
+    if (!button) throw new Error(`Missing checkout for ${product.id}`);
+    fireEvent.click(button);
+    await waitFor(() => expect(mocks.send).toHaveBeenCalledExactlyOnceWith({
+      network: '-239', validUntil: 1000,
+      messages: [{ address: 'merchant', amount, payload: product.id }],
+    }));
+    expect(mocks.create).toHaveBeenCalledExactlyOnceWith({ data: { initData: 'test-account', product: product.id } });
+    await waitFor(() => expect(mocks.verify).toHaveBeenCalled());
+  });
   it('still opens the payment when purchase history cannot refresh', async () => {
     mocks.read.mockRejectedValue(new Error('History unavailable'));
     render(<QueryClientProvider client={client}><ShopPage /></QueryClientProvider>);

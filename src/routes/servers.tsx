@@ -41,6 +41,7 @@ export function ServersPage() {
   const readRequests = useServerFn(readManualRequests);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [walletApprovalOpen, setWalletApprovalOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pendingCursor = useRef(0);
@@ -107,9 +108,12 @@ export function ServersPage() {
           return { id: request.id, transaction: request.transaction };
         },
         send: async transaction => {
-          const result = await tonConnectUI.sendTransaction({ ...transaction, network: SHOP_CHAIN });
-          walletReference = result.boc;
-          return result;
+          setWalletApprovalOpen(true);
+          try {
+            const result = await tonConnectUI.sendTransaction({ ...transaction, network: SHOP_CHAIN });
+            walletReference = result.boc;
+            return result;
+          } finally { setWalletApprovalOpen(false); }
         },
       });
       try {
@@ -161,7 +165,7 @@ export function ServersPage() {
       })}
     </div>
 
-    <Dialog open={selected != null && !modalOpen} onOpenChange={(open) => { if (!open && !busy) setSelectedId(null); }}>
+    <Dialog open={selected != null && !modalOpen && !walletApprovalOpen} onOpenChange={(open) => { if (!open && !busy) setSelectedId(null); }}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto" onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
         <DialogTitle className="font-display">{selectedRequest?.status === "paid" ? "Waiting for delivery" : selected?.name}</DialogTitle>
         <DialogDescription>{selectedRequest?.status === "paid" ? "Your TON payment is confirmed. An admin will deliver the horse manually." : `${selected?.rarity ?? ""} Horse NFT · approve the purchase in your TON wallet.`}</DialogDescription>

@@ -153,3 +153,8 @@
 - [x] Remove the ads requirement from withdrawals on both the page and server; verified fee, delivered horse and balance requirements remain. Zero-ad X/GRAM reservation/refund checks passed.
 - [x] Add nine existing collectible horses to the wallet background with light group motion; all nine images load on phone/desktop, balances and withdrawal controls remain readable.
 - [ ] Verify a real fee transfer and manual withdrawal end-to-end — requires a funded player wallet, authorized admin transfer and publishing/switching the bot to this project; no real funds were sent or payments claimed confirmed.
+
+## All payment buttons (current request)
+- [x] Keep the TON approval window accessible above horse checkout and withdrawal fee windows; all nine horse and all three shop checkout tests pass, including the 0.22 TON fee and cancellation recovery.
+- [x] Verify wallet selection from all nine horses, three shop products and wallet on phone/desktop; no page errors. Read payment handlers, manifest, repeat-confirmation flow and database fulfillment rules; settled records and permissions untouched.
+- [ ] Verify real wallet approval, on-chain confirmation and Telegram launch — requires a funded player's approval and publication/switching to this project; simulated checkout tests and signed-out wallet selection do not prove a real transfer.

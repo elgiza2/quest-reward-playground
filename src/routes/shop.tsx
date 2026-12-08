@@ -82,6 +82,7 @@ export function ShopPage() {
     finally { setBusy(null); }
   };
   const buy = async (product: ProductId) => {
+    if (busy !== null) return;
     setBusy(product);
     try {
       if (!address) { await ton.openModal(); return; }

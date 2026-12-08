@@ -76,6 +76,7 @@ function WalletPage() {
   const [withdrawAsset, setWithdrawAsset] = useState<typeof COIN_SYMBOL | "GRAM">("GRAM");
   const resumeWithdrawal = useRef(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [walletApprovalOpen, setWalletApprovalOpen] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const connectWallet = async () => {
     setConnecting(true);
@@ -157,6 +158,7 @@ function WalletPage() {
     } finally { setPaymentBusy(false); }
   };
   const payFee = async () => {
+    if (paymentBusy) return;
     if (!address) { await connectForWithdrawal(); return; }
     if (!initData) { toast.error("Open STONE from the Telegram bot to verify your account."); return; }
     if (feeRequest?.submitted_at) { await checkFee(feeRequest.id); return; }
@@ -172,9 +174,12 @@ function WalletPage() {
           return { id: request.id, transaction: request.transaction };
         },
         send: async transaction => {
-          const result = await tonConnectUI.sendTransaction({ ...transaction, network: SHOP_CHAIN });
-          walletReference = result.boc;
-          return result;
+          setWalletApprovalOpen(true);
+          try {
+            const result = await tonConnectUI.sendTransaction({ ...transaction, network: SHOP_CHAIN });
+            walletReference = result.boc;
+            return result;
+          } finally { setWalletApprovalOpen(false); }
         },
       });
       try {
@@ -301,7 +306,7 @@ function WalletPage() {
       />
 
       <WithdrawSheet
-        open={sheet === "withdraw" && !walletModalOpen}
+        open={sheet === "withdraw" && !walletModalOpen && !walletApprovalOpen}
         onClose={() => setSheet(null)}
         asset={withdrawAsset}
         amount={withdrawAsset === "GRAM" ? state.gram : state.coins}

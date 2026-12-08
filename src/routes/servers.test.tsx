@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initialMiningState } from '@/lib/mining';
+import { SERVERS } from '@/lib/mining';
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(), mark: vi.fn(), verify: vi.fn(), read: vi.fn(), send: vi.fn(), openModal: vi.fn(),
@@ -49,6 +50,25 @@ beforeEach(() => {
 afterEach(() => { cleanup(); client.clear(); });
 
 describe('manual horse checkout', () => {
+  it.each(SERVERS)('submits $name at its configured TON price', async horse => {
+    const amount = String(Math.round(horse.priceTon * 1e9));
+    mocks.create.mockResolvedValue({
+      id: `order-${horse.id}`, status: 'pending',
+      transaction: { validUntil: 1000, messages: [{ address: 'merchant', amount, payload: horse.id }] },
+    });
+    render(<QueryClientProvider client={client}><ServersPage /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(horse.name) }));
+    fireEvent.click(screen.getByRole('button', { name: `Pay ${horse.priceTon} TON` }));
+    await waitFor(() => expect(mocks.send).toHaveBeenCalledExactlyOnceWith({
+      network: '-239', validUntil: 1000,
+      messages: [{ address: 'merchant', amount, payload: horse.id }],
+    }));
+    expect(mocks.create).toHaveBeenCalledWith({ data: {
+      initData: 'signed-account', kind: 'horse', serverId: horse.id,
+      walletAddress: 'EQB4zZusHsbU2vVTPqjhlokIOoiZhEdCMT703CWEzhTOo__X',
+    } });
+    await waitFor(() => expect(mocks.verify).toHaveBeenCalled());
+  });
   it('opens payment with a connected wallet and records the submission before verification', async () => {
     render(<QueryClientProvider client={client}><ServersPage /></QueryClientProvider>);
     fireEvent.click(screen.getByRole('button', { name: /Royal Stallion/ }));

@@ -70,4 +70,5 @@ use the editor.
 - Hasawi Horse keeps only local practice scores, separate from rewarded arcade sessions, so unverified canvas scores never credit balances.
 - Withdrawals map X/GRAM to coins/gram for reservation and refund; rollback-only SQL tests guard balances.
 - Reconcile pending TON payments before repeat approval; missing receipts must not hide paid events.
+- Hide the horse dialog and withdrawal drawer during TON wallet approval so their modal focus locks cannot block the wallet's controls; restore them after success or cancellation.
 - Practice uses a 60 Hz interpolated clock; freeze decorative 3D during canvas play to save mobile frames.
