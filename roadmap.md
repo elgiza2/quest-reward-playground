@@ -146,8 +146,10 @@
 - [x] Make the wheel spin 5–8 full rotations with a random stop, including a non-reward preview outside Telegram.
 
 ## Current owner payment audit and smooth motion
-- [ ] Fix withdrawal currency/state mapping and rejection refunds; validate database rules using isolated rollback-only fixtures.
-- [ ] Harden TON fee/horse confirmation recovery and verify the new receiving address without sending funds.
-- [ ] Smooth shared page transitions and game motion with reduced-motion and hidden-tab safeguards.
-- [ ] Verify mobile/desktop flows and targeted tests; real payment/manual transfer needs a funded player wallet and authorized admin, and new bot delivery needs publishing.
-- [ ] Remove the ads requirement from withdrawals on both the page and server; preserve verified fee, delivered horse and balance requirements.
+- [x] Fix withdrawal currency/state mapping and rejection refunds; database rollback-only checks passed without retaining fixtures.
+- [x] Harden TON fee/horse confirmation recovery; live TON events and wallet manifest return 200, and the new receiving address is used for all payments.
+- [x] Smooth shared page transitions and game motion with reduced-motion and hidden-tab safeguards; fixed 60 Hz runner timing and freeze decorative 3D while playing.
+- [x] Verify mobile/desktop wallet picker, runner jump/restart, arcade pause/resume and wheel rotation; 170 tests pass, no page errors or overflow, reduced motion runs zero animations.
+- [x] Remove the ads requirement from withdrawals on both the page and server; verified fee, delivered horse and balance requirements remain. Zero-ad X/GRAM reservation/refund checks passed.
+- [x] Add nine existing collectible horses to the wallet background with light group motion; all nine images load on phone/desktop, balances and withdrawal controls remain readable.
+- [ ] Verify a real fee transfer and manual withdrawal end-to-end — requires a funded player wallet, authorized admin transfer and publishing/switching the bot to this project; no real funds were sent or payments claimed confirmed.

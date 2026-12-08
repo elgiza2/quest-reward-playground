@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppScreen } from "@/components/gram/AppScreen";
+import { WalletHorses } from "@/components/gram/WalletHorses";
 import { GramMark } from "@/components/gram/GramMark";
 import { GramIcon } from "@/components/gram/GramIcon";
 import { Button } from "@/components/ui/button";
@@ -204,6 +205,8 @@ function WalletPage() {
   const coinsUsd = state.coins * (prices.coin ?? 0);
 
   return (
+    <>
+    <WalletHorses />
     <AppScreen>
       <header className="mb-6"><p className="editorial-kicker mb-4 text-primary">STONE / FINANCE</p><h1>Your wallet.</h1></header>
       <section className="pt-4 text-center" data-enter>
@@ -317,6 +320,7 @@ function WalletPage() {
         busy={paymentBusy}
       />
     </AppScreen>
+    </>
   );
 }
 

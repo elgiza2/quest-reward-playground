@@ -1,0 +1,1 @@
+- Wallet background art reuses the existing shared horse asset pointers and moves as one decorative layer so no extra media or per-horse rendering loops are needed.

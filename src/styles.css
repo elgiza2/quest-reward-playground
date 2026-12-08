@@ -954,3 +954,21 @@ h1, h2, h3, .font-display, .stone-main .font-display, .editorial-headline, .anim
   .stone-main button, [role="dialog"] button { transition:scale .16s var(--motion-smooth), transform .22s var(--motion-smooth), background-color .2s, border-color .2s; }
   .lucky-wheel-disc { will-change:transform; }
 }
+
+/* Nine collectible horses form the wallet's unframed poster backdrop. */
+:root {
+  --wallet-horse-field:var(--background);
+  --wallet-horse-wash:color-mix(in oklab, var(--background) 62%, transparent);
+  --wallet-horse-readable:color-mix(in oklab, var(--background) 88%, transparent);
+}
+.wallet-horse-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:var(--wallet-horse-field); }
+.wallet-horse-herd { position:absolute; inset:-3% -4%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:0; opacity:.78; }
+.wallet-horse { width:100%; height:100%; min-height:0; object-fit:cover; object-position:center 35%; mix-blend-mode:screen; }
+.wallet-horse:nth-child(even) { object-position:center 45%; }
+.wallet-horse-shade { position:absolute; inset:0; background:linear-gradient(90deg,var(--wallet-horse-wash),var(--wallet-horse-readable) 43%,var(--wallet-horse-readable) 57%,var(--wallet-horse-wash)); }
+@media (min-width:760px) {
+  .wallet-horse-herd { grid-template-columns:repeat(3,minmax(0,1fr)); opacity:.72; }
+  .wallet-horse-shade { background:linear-gradient(90deg,var(--wallet-horse-wash),var(--wallet-horse-readable) 32%,var(--wallet-horse-readable) 68%,var(--wallet-horse-wash)); }
+}
+@keyframes wallet-herd-drift { from { transform:translate3d(-1%,0,0) scale(1.02); } to { transform:translate3d(1%,-1%,0) scale(1.04); } }
+@media (prefers-reduced-motion:no-preference) { .wallet-horse-herd { animation:wallet-herd-drift 18s ease-in-out infinite alternate; } }
