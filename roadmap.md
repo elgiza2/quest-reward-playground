@@ -138,6 +138,9 @@
 ## Daily wheel and Hasawi Horse
 - [x] Daily Lucky Wheel (/wheel): one server-rolled spin per UTC day, prize set changes daily, 7-day streak doubles; featured on home and games.
 - [x] Hasawi Horse (/hasawi): desert horse runner with local best score.
-- [ ] Add a "Spin the wheel" button / daily reminder to the bot messages — waits on publishing the new address.
+- [x] Add wheel and horse buttons to the bot's start and games keyboards; delivery waits on publishing and switching the bot to this project.
+- [ ] Verify a real Telegram daily spin and credited balance — requires opening the published new app from the bot.
 - [x] Payment wallet changed to the owner's new TON address.
-- [ ] Restore the tasks list to the owner's previous tasks.
+- [x] Replace the six imported legacy tasks with NEON HORSE and @gata67osbot; verify in the tasks screen.
+
+- [x] Make the wheel spin 5–8 full rotations with a random stop, including a non-reward preview outside Telegram.

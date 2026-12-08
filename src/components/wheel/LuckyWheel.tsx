@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Gift, Flame, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { dailyPrizes, WHEEL_SLICES, type WheelPrize } from '@/lib/wheel';
+import { dailyPrizes, nextWheelRotation, WHEEL_SLICES, type WheelPrize } from '@/lib/wheel';
 
 const SLICE = 360 / WHEEL_SLICES;
 const FILLS = ['var(--primary)', 'oklch(0.2 0.03 200)', 'var(--accent)', 'oklch(0.26 0.04 200)'];
@@ -16,10 +16,10 @@ export function LuckyWheel({ day, landing, spinning, onSpin, disabled, label }: 
   const prizes = useMemo<WheelPrize[]>(() => dailyPrizes(day), [day]);
   const [rotation, setRotation] = useState(0);
   useEffect(() => {
-    if (landing == null) return;
-    // Land the chosen slice under the top pointer with several full turns.
-    setRotation((r) => r - (r % 360) + 360 * 6 - landing * SLICE);
-  }, [landing]);
+    if (landing == null || !spinning) return;
+    const turns = 5 + ((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 4);
+    setRotation((r) => nextWheelRotation(r, landing, turns));
+  }, [landing, spinning]);
   return <div className="lucky-wheel">
     <div className="lucky-wheel-glow" aria-hidden />
     <svg viewBox="0 0 300 300" className="lucky-wheel-disc" style={{ transform: `rotate(${rotation}deg)` }} role="img" aria-label={`Today's prizes: ${prizes.map((p) => p.label).join(', ')}`}>
@@ -31,7 +31,7 @@ export function LuckyWheel({ day, landing, spinning, onSpin, disabled, label }: 
       {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={150 + 144 * Math.cos((i * 15 * Math.PI) / 180)} cy={150 + 144 * Math.sin((i * 15 * Math.PI) / 180)} r="2.6" fill="oklch(0.97 0.05 100)" opacity={i % 2 ? 0.5 : 1} />)}
     </svg>
     <div className="lucky-wheel-pointer" aria-hidden />
-    <Button className="lucky-wheel-hub" disabled={disabled || spinning} onClick={onSpin} aria-label={label}>{spinning ? <Sparkles className="animate-spin" /> : <Gift />}<span>{label}</span></Button>
+    <Button variant="wheel" disabled={disabled || spinning} onClick={onSpin} aria-label={label}>{spinning ? <Sparkles className="animate-spin" /> : <Gift />}<span>{label}</span></Button>
   </div>;
 }
 

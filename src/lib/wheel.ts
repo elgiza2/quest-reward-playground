@@ -40,7 +40,9 @@ export function dailyPrizes(day: string): WheelPrize[] {
   const pool = [...POOL];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    const current = pool[i], other = pool[j];
+    if (!current || !other) continue;
+    [pool[i], pool[j]] = [other, current];
   }
   const picked = pool.slice(0, WHEEL_SLICES - 1);
   picked.splice(Math.floor(rand() * WHEEL_SLICES), 0, NONE);
@@ -58,7 +60,9 @@ export function pickSlice(prizes: WheelPrize[], r: number) {
   const total = prizes.reduce((s, p) => s + sliceWeight(p), 0);
   let x = r * total;
   for (let i = 0; i < prizes.length; i++) {
-    x -= sliceWeight(prizes[i]!);
+    const prize = prizes[i];
+    if (!prize) continue;
+    x -= sliceWeight(prize);
     if (x < 0) return i;
   }
   return prizes.length - 1;
@@ -92,3 +96,10 @@ export function applySpin<S extends MiningState & WheelState>(state: S, now: num
 }
 
 export const msUntilNextDay = (now: number) => Date.parse(`${dayKey(now + 86400000)}T00:00:00Z`) - now;
+
+/** Always complete at least five full turns, then align the selected slice. */
+export function nextWheelRotation(current: number, index: number, turns: number) {
+  const normalized = ((current % 360) + 360) % 360;
+  const target = ((-index * (360 / WHEEL_SLICES)) % 360 + 360) % 360;
+  return current + Math.max(5, Math.floor(turns)) * 360 + ((target - normalized + 360) % 360);
+}

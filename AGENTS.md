@@ -66,3 +66,5 @@ use the editor.
 - Community task defaults and admin labels reuse the shared bot community constants to keep join links, ownership checks and bot buttons aligned; a replacement destination gets a new task ID so previous completion cannot satisfy the new join.
 - Keep all page navigation in BottomNav's always-visible bottom bar; every destination stays visible and focusable, and the active marker is decorative only.
 - Shop checkout submits the server-frozen order before refreshing history, requires TON mainnet, and rechecks pending orders on return and while visible; this prevents history failures blocking wallet launch and delayed confirmation leaving paid items pending.
+- Daily wheel rewards use pure shared rules plus a Telegram-verified server function and version-checked state writes; concurrent requests must not credit a second daily spin.
+- Hasawi Horse keeps only local practice scores, separate from rewarded arcade sessions, so unverified canvas scores never credit balances.

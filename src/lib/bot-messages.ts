@@ -116,6 +116,8 @@ export const buildStartMessage = (
         url: `https://t.me/share/url?url=${encodeURIComponent(inviteLink(userId))}`,
       },
     ],
+    [{ text: "Daily Lucky Wheel", style: "success", web_app: { url: `${MINI_APP_URL}/wheel` } },
+      { text: "Hasawi Horse", web_app: { url: `${MINI_APP_URL}/hasawi` } }],
   ];
   return {
     text: lines.join("\n"),
@@ -127,7 +129,8 @@ export const buildStartMessage = (
 
 export const buildGamesMessage = (): { text: string; keyboard: BotKeyboard } => ({
   text: `<b>Ready for a quick run?</b>\n\nSky Boom: bank points before the plane explodes. No wagering, just your points.\n\nApple Harvest, Plinko Rush and 15 more games are waiting inside.`,
-  keyboard: [[{ text: "Play 18 games", style: "success", web_app: { url: `${MINI_APP_URL}/games` } }]],
+  keyboard: [[{ text: "Play 18 games", style: "success", web_app: { url: `${MINI_APP_URL}/games` } }],
+    [{ text: "Daily Lucky Wheel", web_app: { url: `${MINI_APP_URL}/wheel` } }, { text: "Hasawi Horse", web_app: { url: `${MINI_APP_URL}/hasawi` } }]],
 });
 
 export const buildInviteMessage = (userId: number | null): { text: string; keyboard: BotKeyboard } => {

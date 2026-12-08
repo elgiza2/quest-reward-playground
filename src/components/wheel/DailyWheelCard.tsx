@@ -5,7 +5,7 @@ import type { MiningState } from '@/lib/mining';
 
 export function DailyWheelCard({ state, now }: { state: MiningState; now: number }) {
   const ready = now > 0 && canSpin(state, now);
-  const streak = currentStreak(state, now || Date.now());
+  const streak = currentStreak(state, now);
   return <Link to="/wheel" className="daily-wheel-card" aria-label="Open the daily lucky wheel">
     <div className="min-w-0"><p className="editorial-kicker text-primary">{ready ? 'FREE SPIN READY' : 'SPUN TODAY'}</p>
       <p className="mt-1 font-display text-2xl">Daily Lucky Wheel</p>
