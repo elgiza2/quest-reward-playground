@@ -545,7 +545,6 @@ function WithdrawSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title="Withdraw">
-      <p className="mt-4 border-y border-border py-3 text-xs text-muted-foreground">Withdrawals are transferred manually after admin review. Your balance is reserved while the request is pending; approval time is not guaranteed.</p>
       {withdrawalPending && <p role="status" className="mt-3 rounded-2xl bg-secondary/60 p-3 text-center text-sm text-muted-foreground">A withdrawal is already pending. No new request is needed.</p>}
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
