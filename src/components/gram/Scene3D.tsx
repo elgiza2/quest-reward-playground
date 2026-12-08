@@ -328,7 +328,8 @@ export function Scene3D() {
     spinner.add(variant.group);
 
     const renderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
-    glassMaterial.uniforms["uTexture"]!.value = renderTarget.texture;
+    const textureUniform = glassMaterial.uniforms['uTexture'];
+    if (textureUniform) textureUniform.value = renderTarget.texture;
 
     let disposed = false;
     const layout = () => {
@@ -341,7 +342,7 @@ export function Scene3D() {
       const rtWidth = Math.max(1, Math.round(width * dpr * 0.5));
       const rtHeight = Math.max(1, Math.round(height * dpr * 0.5));
       renderTarget.setSize(rtWidth, rtHeight);
-      glassMaterial.uniforms["uResolution"]!.value.set(
+      glassMaterial.uniforms['uResolution']?.value.set(
         Math.round(width * dpr),
         Math.round(height * dpr),
       );
@@ -368,9 +369,21 @@ export function Scene3D() {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
-    let visible = true;
-    const onVisibility = () => { visible = !document.hidden; };
+    let visible = !document.hidden;
+    const onVisibility = () => {
+      visible = !document.hidden;
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      if (visible && !calm && !disposed) frame = requestAnimationFrame(loop);
+    };
     document.addEventListener("visibilitychange", onVisibility);
+    // Freeze the decorative stage during active canvas play so the phone's
+    // rendering budget belongs to the game, without remounting the scene.
+    let gameRunning = Boolean(document.querySelector('[data-game-running="true"]'));
+    const gameplayObserver = new MutationObserver(() => {
+      gameRunning = Boolean(document.querySelector('[data-game-running="true"]'));
+    });
+    gameplayObserver.observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['data-game-running'] });
 
     const X = new THREE.Vector3(1, 0, 0);
     const Y = new THREE.Vector3(0, 1, 0);
@@ -404,9 +417,10 @@ export function Scene3D() {
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
+      if (disposed || !visible || gameRunning) { last = now; return; }
+      if (now - last < 1000 / 30) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (disposed || !visible) return;
       elapsed += dt;
       pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
       pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
@@ -435,6 +449,7 @@ export function Scene3D() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
+      gameplayObserver.disconnect();
       variant.geometries.forEach((geometry) => geometry.dispose());
       bgQuad.geometry.dispose();
       (bgQuad.material as THREE.Material).dispose();

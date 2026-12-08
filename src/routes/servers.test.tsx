@@ -81,4 +81,23 @@ describe('manual horse checkout', () => {
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.send).not.toHaveBeenCalled();
   });
+  it('still verifies TON after saving the wallet receipt fails, without a second transfer', async () => {
+    mocks.mark.mockRejectedValueOnce(new Error('Connection lost'));
+    render(<QueryClientProvider client={client}><ServersPage /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /Royal Stallion/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pay 1 TON' }));
+    await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: {
+      initData: 'signed-account', requestId: '123e4567-e89b-42d3-a456-426614174000',
+    } }));
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+  });
+  it('rechecks a pending on-chain payment even when no wallet receipt was saved', async () => {
+    mocks.read.mockResolvedValue([{ id: '123e4567-e89b-42d3-a456-426614174000', kind: 'horse', server_id: 'server-1', status: 'pending', submitted_at: null }]);
+    render(<QueryClientProvider client={client}><ServersPage /></QueryClientProvider>);
+    await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith({ data: {
+      initData: 'signed-account', requestId: '123e4567-e89b-42d3-a456-426614174000',
+    } }));
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
 });

@@ -8,6 +8,20 @@
       "when": 1796706202544,
       "tag": "0000_import_lumi_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796708880689,
+      "tag": "0001_fix_withdrawal_balance_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796709302740,
+      "tag": "0002_remove_withdrawal_ad_requirement",
+      "breakpoints": true
     }
   ]
 }

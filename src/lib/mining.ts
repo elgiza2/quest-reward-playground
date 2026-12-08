@@ -23,7 +23,6 @@ export const REFERRAL_USD = 7;
 export const MIN_WITHDRAWAL = 150; // X only; GRAM needs just a positive balance.
 export const WITHDRAWAL_FEE = 0.22; // TON, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
-export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
 
 const TELEGRAM_ID_MILELUMIS: readonly [number, number][] = [
   [100_000_000, 12],
@@ -213,13 +212,13 @@ export const convertCoins = (
   return { ...state, coins: round(state.coins - coins), gram: round(state.gram + gram) };
 };
 
-export type WithdrawalStep = "fee" | "nft" | "ads" | "balance" | "ready";
+export type WithdrawalStep = "fee" | "nft" | "balance" | "ready";
 
 export interface WithdrawalCheck {
   balanceOk: boolean;
   feePaid: boolean;
   nftOk: boolean;
-  /** Pay first, then own an NFT, invite friends next; a positive balance is required, with no minimum or time window. */
+  /** Verified fee, delivered horse and eligible currency balance; no ads required. */
   nextStep: WithdrawalStep;
   allowed: boolean;
 }
@@ -230,9 +229,8 @@ export const checkWithdrawal = (input: {
   feePaid: boolean;
   referrals: number; // Qualified referrals only: an invited friend counts once their account is verified.
   purchasedServer?: boolean;
-  adsWatched?: number;
+  adsWatched?: number; // Legacy callers may provide this; it no longer gates withdrawals.
 }): WithdrawalCheck => {
-  const adsOk = (input.adsWatched ?? 0) >= WITHDRAWAL_ADS;
   const balanceOk = Number.isFinite(input.balance) && (input.asset === "GRAM" ? input.balance > 0 : input.balance >= MIN_WITHDRAWAL);
   // After the verification fee, owning an NFT is required before withdrawing.
   const nftOk = input.purchasedServer === true;
@@ -240,8 +238,6 @@ export const checkWithdrawal = (input: {
     ? "fee"
     : !nftOk
       ? "nft"
-    : !adsOk
-      ? "ads"
       : !balanceOk
         ? "balance"
         : "ready";

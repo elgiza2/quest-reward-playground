@@ -15,15 +15,15 @@ export function AppScreen({ children, home = false }: { children: ReactNode; hom
         { opacity: 0, transform: "translateY(6px)" },
         { opacity: 1, transform: "translateY(0)" },
       ],
-      { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+      { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
     );
-    const animations = Array.from(screen.current?.querySelectorAll("[data-enter]") ?? []).map((element, index) =>
+    const animations = Array.from(content.current?.querySelectorAll(":scope > header, :scope > section, :scope > [data-enter], :scope > div[data-enter]") ?? []).map((element, index) =>
       element.animate(
         [
           { opacity: 0, transform: "translateY(12px)" },
           { opacity: 1, transform: "translateY(0)" },
         ],
-        { duration: 180, delay: Math.min(index, 4) * 15, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+        { duration: 340, delay: Math.min(index, 5) * 30, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
       ),
     );
     return () => {
@@ -35,7 +35,7 @@ export function AppScreen({ children, home = false }: { children: ReactNode; hom
     <div ref={screen} className={`stone-app ${home ? "is-home" : "is-content"}`}>
       <main className="stone-main">
 
-        <div ref={content} className="relative z-10">{children}</div>
+        <div ref={content} className="stone-page-content relative z-10">{children}</div>
       </main>
     </div>
   );

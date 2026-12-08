@@ -59,7 +59,7 @@ describe("withdrawal rules", () => {
     ).toBe(false);
     expect(
       checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 0, purchasedServer: true }).nextStep,
-    ).toBe("ads");
+    ).toBe("ready");
     expect(
       checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 2, purchasedServer: true }).allowed,
     ).toBe(true);
@@ -79,10 +79,10 @@ describe("withdrawal rules", () => {
   });
 });
 
-describe("ads condition", () => {
-  it("requires the NFT before two ads after the fee", () => {
+describe("withdrawals without ads", () => {
+  it("keeps the fee and horse requirements but skips advertisements", () => {
     expect(checkWithdrawal({ ...ready, purchasedServer: false, adsWatched: 0 }).nextStep).toBe("nft");
-    expect(checkWithdrawal({ ...ready, adsWatched: 1 }).nextStep).toBe("ads");
+    expect(checkWithdrawal({ ...ready, adsWatched: 0 }).nextStep).toBe("ready");
     expect(checkWithdrawal({ ...ready, feePaid: false, adsWatched: 0 }).nextStep).toBe("fee");
   });
 });
@@ -201,4 +201,7 @@ describe("game rewards", () => {
   });
 });
 
-it("requires exactly two ads for withdrawal",()=>{expect(checkWithdrawal({...ready,adsWatched:1}).allowed).toBe(false);expect(checkWithdrawal({...ready,adsWatched:2}).allowed).toBe(true);});
+it("allows eligible X and GRAM withdrawals with zero watched ads", () => {
+  expect(checkWithdrawal({ ...ready, asset: 'X', balance: 150, adsWatched: 0 }).allowed).toBe(true);
+  expect(checkWithdrawal({ ...ready, asset: 'GRAM', balance: 2.5, adsWatched: 0 }).allowed).toBe(true);
+});

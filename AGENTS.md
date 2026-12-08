@@ -68,3 +68,6 @@ use the editor.
 - Shop checkout submits the server-frozen order before refreshing history, requires TON mainnet, and rechecks pending orders on return and while visible; this prevents history failures blocking wallet launch and delayed confirmation leaving paid items pending.
 - Daily wheel rewards use pure shared rules plus a Telegram-verified server function and version-checked state writes; concurrent requests must not credit a second daily spin.
 - Hasawi Horse keeps only local practice scores, separate from rewarded arcade sessions, so unverified canvas scores never credit balances.
+- Withdrawals map X/GRAM to coins/gram for reservation and refund; rollback-only SQL tests guard balances.
+- Reconcile pending TON payments before repeat approval; missing receipts must not hide paid events.
+- Practice uses a 60 Hz interpolated clock; freeze decorative 3D during canvas play to save mobile frames.

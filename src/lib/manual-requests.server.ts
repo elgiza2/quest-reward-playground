@@ -98,6 +98,15 @@ export async function createManualPayment(playerId: number, kind: ManualPaymentK
   if (kind === 'horse') query = query.eq('server_id', serverId ?? '');
   const { data: existing, error: existingError } = await query.maybeSingle();
   if (existingError) throw new Error('Could not check the existing payment.');
+  // Reconcile before offering a second wallet approval, even when recording
+  // the first submission failed or the player closed Telegram immediately.
+  if (existing) {
+    const verified = await verifyManualPayment(playerId, existing.id);
+    if (verified.status !== 'pending') {
+      return { id: existing.id, status: verified.status, submitted: true, transaction: null };
+    }
+    if (existing.submitted_at) throw new Error('Your transfer is awaiting TON confirmation. Check payment instead of paying again.');
+  }
   const tonNano = Math.round(manualPaymentTon(kind, serverId) * 1e9);
   const request = existing ?? await (async () => {
     const { data, error } = await supabaseAdmin.from('lumi_manual_requests').insert({

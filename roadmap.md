@@ -144,3 +144,10 @@
 - [x] Replace the six imported legacy tasks with NEON HORSE and @gata67osbot; verify in the tasks screen.
 
 - [x] Make the wheel spin 5–8 full rotations with a random stop, including a non-reward preview outside Telegram.
+
+## Current owner payment audit and smooth motion
+- [ ] Fix withdrawal currency/state mapping and rejection refunds; validate database rules using isolated rollback-only fixtures.
+- [ ] Harden TON fee/horse confirmation recovery and verify the new receiving address without sending funds.
+- [ ] Smooth shared page transitions and game motion with reduced-motion and hidden-tab safeguards.
+- [ ] Verify mobile/desktop flows and targeted tests; real payment/manual transfer needs a funded player wallet and authorized admin, and new bot delivery needs publishing.
+- [ ] Remove the ads requirement from withdrawals on both the page and server; preserve verified fee, delivered horse and balance requirements.

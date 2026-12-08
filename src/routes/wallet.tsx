@@ -10,7 +10,6 @@ import {
   Info,
   Loader2,
   ShieldCheck,
-  Tv,
   Wallet,
   X,
 } from "lucide-react";
@@ -20,13 +19,11 @@ import { GramMark } from "@/components/gram/GramMark";
 import { GramIcon } from "@/components/gram/GramIcon";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { useAds } from "@/hooks/use-ads";
 import { useMining } from "@/hooks/use-mining";
 import { useReferrals } from "@/hooks/use-referrals";
 import { formatUsd, pricesQuery, usePrices } from "@/lib/gram-price";
 import {
   checkWithdrawal,
-  WITHDRAWAL_ADS,
   COIN_SYMBOL,
   coinsToGram,
   WITHDRAWAL_FEE,
@@ -64,7 +61,6 @@ function WalletPage() {
   const prices = usePrices(Route.useLoaderData());
   const { state, convert, now } = useMining();
   const referrals = useReferrals();
-  const ads = useAds("wallet-verification");
   const [tonConnectUI] = useTonConnectUI();
   const address = useTonAddress();
   const connectedWallet = useTonWallet();
@@ -126,7 +122,7 @@ function WalletPage() {
     queryKey: ["manual-requests", getWebApp()?.initDataUnsafe?.user?.id ?? "signed-out"],
     queryFn: async () => {
       const history = await readRequests({ data: { initData } });
-      const pendingFee = history.find(request => request.kind === "fee" && request.status === "pending" && request.submitted_at);
+      const pendingFee = history.find(request => request.kind === "fee" && request.status === "pending");
       if (pendingFee && !paymentBusy) {
         try {
           const result = await verifyPayment({ data: { initData, requestId: pendingFee.id } });
@@ -140,7 +136,7 @@ function WalletPage() {
     },
     enabled: Boolean(initData),
     retry: false,
-    refetchInterval: query => query.state.data?.some(request => request.kind === "fee" && request.status === "pending" && request.submitted_at) ? 15000 : false,
+    refetchInterval: query => query.state.data?.some(request => request.kind === "fee" && request.status === "pending") ? 15000 : false,
     refetchOnWindowFocus: "always",
   });
   const feeRequest = requests.data?.find(request => request.kind === "fee" && request.status === "pending");
@@ -180,9 +176,12 @@ function WalletPage() {
           return result;
         },
       });
-      await markSubmitted({ data: { initData, requestId, reference: walletReference } });
+      try {
+        await markSubmitted({ data: { initData, requestId, reference: walletReference } });
+      } catch {
+        toast.info("Transfer sent. Checking TON directly; do not pay again.");
+      }
       toast.info("Verification transfer submitted. Checking TON now.");
-      await requests.refetch();
       await checkFee(requestId);
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Payment was not completed.");
@@ -308,8 +307,6 @@ function WalletPage() {
         onAssetChange={setWithdrawAsset}
         feePaid={state.feePaid}
         referrals={referrals.data?.qualified ?? 0}
-        adsWatched={state.adsWatched}
-        onWatchAd={ads.showAd}
         purchasedServer={state.serverPurchases.length > 0}
         address={address}
         onConnect={connectForWithdrawal}
@@ -496,8 +493,6 @@ function WithdrawSheet({
   onAssetChange,
   feePaid,
   referrals,
-  adsWatched,
-  onWatchAd,
   purchasedServer,
   address,
   onConnect,
@@ -516,8 +511,6 @@ function WithdrawSheet({
   onAssetChange: (asset: typeof COIN_SYMBOL | "GRAM") => void;
   feePaid: boolean;
   referrals: number;
-  adsWatched: number;
-  onWatchAd: () => Promise<unknown>;
   purchasedServer: boolean;
   address: string;
   onConnect: () => void;
@@ -533,29 +526,13 @@ function WithdrawSheet({
     feePaid,
     referrals,
     purchasedServer,
-    adsWatched,
   });
-  const [paying, setPaying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const steps = [
     { id: "fee", label: "Verify wallet", detail: `${WITHDRAWAL_FEE} TON one-time`, done: feePaid },
     { id: "nft", label: "Horse collection", detail: "A horse must be marked delivered by the admin before withdrawal.", done: check.nftOk },
-    { id: "ads", label: "Watch ads", detail: `${Math.min(adsWatched, WITHDRAWAL_ADS)} / ${WITHDRAWAL_ADS}`, done: adsWatched >= WITHDRAWAL_ADS },
     { id: "balance", label: asset === COIN_SYMBOL ? `Reach ${MIN_WITHDRAWAL} ${COIN_SYMBOL}` : "Add GRAM balance", detail: asset === COIN_SYMBOL ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} ${COIN_SYMBOL} minimum` : `Convert ${COIN_SYMBOL} to GRAM first`, done: check.balanceOk },
   ];
-  const watchAd = async () => {
-    setError(null);
-    setPaying(true);
-    try {
-      await onWatchAd();
-      haptic("light");
-    } catch {
-      setError("Ad not available. Try again.");
-    } finally {
-      setPaying(false);
-    }
-  };
 
   return (
     <Sheet open={open} onClose={onClose} title="Withdraw">
@@ -609,7 +586,6 @@ function WithdrawSheet({
         );
       })()}
 
-      {error && <p className="mt-3 text-center text-sm text-destructive">{error}</p>}
 
       {check.nextStep === "fee" && (
         <>
@@ -626,11 +602,6 @@ function WithdrawSheet({
         <Link to="/servers" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-peach-gradient font-display text-sm font-bold text-primary-foreground shadow-peach">
           Buy NFT
         </Link>
-      )}
-      {check.nextStep === "ads" && (
-        <PrimaryButton onClick={watchAd} disabled={paying}>
-          {paying ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Tv className="h-5 w-5" /> Watch ad</>}
-        </PrimaryButton>
       )}
       {check.nextStep === "balance" && (
         <Link to="/" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-secondary font-display text-sm font-bold">

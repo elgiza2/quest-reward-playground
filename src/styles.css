@@ -931,3 +931,26 @@ h1, h2, h3, .font-display, .stone-main .font-display, .editorial-headline, .anim
 @keyframes wheel-idle { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .daily-wheel-mini { animation:none; } }
 .hasawi-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; padding:18px; margin-bottom:20px; border:1px solid var(--accent); border-radius:var(--radius); background:linear-gradient(120deg, oklch(0.55 0.17 45 / .35), oklch(0.8 0.15 80 / .15)); }
+
+/* Lightweight shared motion: only opacity/transforms, never game physics. */
+:root {
+  --motion-smooth: cubic-bezier(.22,1,.36,1);
+  --game-overlay-surface: color-mix(in oklab, var(--background) 76%, transparent);
+}
+.stone-page-content { isolation:isolate; }
+.stone-main button, .stone-main a, [role="dialog"] button {
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.hasawi-overlay { background:var(--game-overlay-surface); color:var(--foreground); }
+@media (prefers-reduced-motion:no-preference) {
+  .video-game-overlay, .hasawi-overlay {
+    animation:enter-soft .26s var(--motion-smooth) both;
+  }
+  [role="dialog"] { animation:enter-soft .22s var(--motion-smooth) backwards; }
+  .stone-main button:active:not(:disabled), [role="dialog"] button:active:not(:disabled) {
+    scale:.98;
+  }
+  .stone-main button, [role="dialog"] button { transition:scale .16s var(--motion-smooth), transform .22s var(--motion-smooth), background-color .2s, border-color .2s; }
+  .lucky-wheel-disc { will-change:transform; }
+}

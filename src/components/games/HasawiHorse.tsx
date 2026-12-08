@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Play, RotateCcw, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/telegram';
+import { advanceGameClock, GAME_STEP_MS } from '@/lib/game-clock';
 
 const W = 360, H = 480, GROUND = 380, G = 0.62, JUMP = -12.2;
 type Ob = { x: number; w: number; h: number; kind: 'fence' | 'rock' };
@@ -56,10 +57,16 @@ export function HasawiHorse() {
   const start = () => { g.current = { y: GROUND, vy: 0, jumps: 0, t: 0, off: 0, speed: 5, obs: [], dates: [], score: 0, next: 60 }; setScore(0); setPhase('run'); };
   useEffect(() => {
     const c = canvas.current?.getContext('2d'); if (!c) return;
-    let raf = 0;
-    const frame = () => {
+    let raf = 0, last = performance.now(), remainder = 0;
+    let previousY = g.current.y, previousOff = g.current.off;
+    let ended = false;
+    const frame = (time: number) => {
+      if (document.hidden) return;
       const s = g.current;
-      if (phase === 'run') {
+      const clock = advanceGameClock(remainder, time - last);
+      last = time; remainder = clock.remainder;
+      for (let step = 0; step < clock.steps && phase === 'run' && !ended; step++) {
+        previousY = s.y; previousOff = s.off;
         s.t++; s.off += s.speed; s.speed = Math.min(11, 5 + s.t / 900);
         s.vy += G; s.y = Math.min(GROUND, s.y + s.vy); if (s.y === GROUND) { s.vy = 0; s.jumps = 0; }
         if (--s.next <= 0) {
@@ -72,36 +79,47 @@ export function HasawiHorse() {
         for (const d of s.dates) d.x -= s.speed;
         s.obs = s.obs.filter((o) => o.x > -60); s.dates = s.dates.filter((d) => d.x > -20 && !d.got);
         const hx = 80, hw = 52;
-        for (const o of s.obs) if (o.x < hx + hw / 2 && o.x + o.w > hx - hw / 2 + 10 && s.y > GROUND - o.h + 4) { setPhase('over'); haptic('heavy'); const fin = Math.floor(s.score); setScore(fin); setBest((b) => { const nb = Math.max(b, fin); try { localStorage.setItem('hasawi-best', String(nb)); } catch { /* ignore */ } return nb; }); }
+        for (const o of s.obs) if (o.x < hx + hw / 2 && o.x + o.w > hx - hw / 2 + 10 && s.y > GROUND - o.h + 4) { ended = true; setPhase('over'); haptic('heavy'); const fin = Math.floor(s.score); setScore(fin); setBest((b) => { const nb = Math.max(b, fin); try { localStorage.setItem('hasawi-best', String(nb)); } catch { /* ignore */ } return nb; }); break; }
+        if (ended) break;
         for (const d of s.dates) if (!d.got && Math.abs(d.x - (hx + 20)) < 30 && Math.abs(d.y - (s.y - 40)) < 36) { d.got = true; s.score += 25; haptic(); }
         s.score += s.speed / 30;
         if (s.t % 6 === 0) setScore(Math.floor(s.score));
       }
-      scene(c, s.off);
+      const blend = phase === 'run' && !ended ? remainder / GAME_STEP_MS : 1;
+      const offset = s.speed * (1 - blend);
+      scene(c, previousOff + (s.off - previousOff) * blend);
       for (const o of s.obs) {
+        c.save(); c.translate(offset, 0);
         if (o.kind === 'fence') { c.fillStyle = '#7c2d12'; c.fillRect(o.x, GROUND - o.h, 5, o.h); c.fillRect(o.x + o.w - 5, GROUND - o.h, 5, o.h); c.fillStyle = '#f5f5f4'; c.fillRect(o.x - 2, GROUND - o.h + 4, o.w + 4, 6); c.fillRect(o.x - 2, GROUND - o.h / 2, o.w + 4, 6); }
         else { c.fillStyle = '#57534e'; c.beginPath(); c.ellipse(o.x + o.w / 2, GROUND - 8, o.w / 2, o.h / 2 + 4, 0, Math.PI, 0); c.fill(); }
+        c.restore();
       }
-      for (const d of s.dates) { c.fillStyle = '#7c2d12'; c.beginPath(); c.ellipse(d.x, d.y, 6, 9, 0.3, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(d.x - 2, d.y - 5, 2, 4); }
-      drawHorse(c, 80, s.y - 24, s.t, s.y < GROUND);
+      for (const d of s.dates) { c.fillStyle = '#7c2d12'; c.beginPath(); c.ellipse(d.x + offset, d.y, 6, 9, 0.3, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(d.x + offset - 2, d.y - 5, 2, 4); }
+      drawHorse(c, 80, previousY + (s.y - previousY) * blend - 24, s.t + blend, s.y < GROUND);
       if (phase === 'run' && s.y === GROUND && s.t % 4 === 0) { c.fillStyle = 'rgba(253,230,138,.6)'; c.beginPath(); c.arc(40 - Math.random() * 10, GROUND - 2, 4, 0, Math.PI * 2); c.fill(); }
-      raf = requestAnimationFrame(frame);
+      if (phase === 'run' && !ended) raf = requestAnimationFrame(frame);
     };
+    const onVisibility = () => {
+      cancelAnimationFrame(raf);
+      last = performance.now(); remainder = 0;
+      if (!document.hidden) raf = requestAnimationFrame(frame);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVisibility); };
   }, [phase]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (phase === 'run') jump(); } };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [phase, jump]);
-  return <section className="mx-auto max-w-md">
+  return <section className="hasawi-game mx-auto max-w-md" data-game-running={phase === 'run'}>
     <div className="mb-3 flex justify-between border-y border-border py-3 text-sm"><span>{score} points</span><span className="flex items-center gap-1"><Trophy className="size-4 text-primary" />Best {best}</span></div>
     <div className="relative overflow-hidden rounded-lg border border-border">
       <canvas ref={canvas} width={W} height={H} className="block h-auto w-full touch-none select-none" aria-label="Hasawi Horse game. Tap to jump, tap twice for a double jump." onPointerDown={() => phase === 'run' && jump()} />
-      {phase !== 'run' && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 text-center text-white">
+      {phase !== 'run' && <div className="hasawi-overlay absolute inset-0 flex flex-col items-center justify-center gap-3 text-center">
         <p className="editorial-kicker text-primary">{phase === 'over' ? 'GAME OVER' : 'DESERT RUN'}</p>
         <h2 className="font-display text-4xl">{phase === 'over' ? `${score} points` : 'Hasawi Horse'}</h2>
-        <p className="max-w-60 text-sm text-white/80">Tap to jump, tap again in the air to double jump. Grab dates for +25.</p>
+        <p className="max-w-60 text-sm text-muted-foreground">Tap to jump, tap again in the air to double jump. Grab dates for +25.</p>
         <Button onClick={start}>{phase === 'over' ? <RotateCcw /> : <Play />}{phase === 'over' ? 'Ride again' : 'Ride'}</Button>
       </div>}
     </div>

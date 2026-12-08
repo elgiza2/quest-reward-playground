@@ -55,7 +55,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
     C.red = css.getPropertyValue('--accent').trim(); C.cream = css.getPropertyValue('--poster-cream').trim(); C.ink = css.getPropertyValue('--poster-ink').trim(); C.gold = css.getPropertyValue('--poster-yellow').trim(); C.blue = css.getPropertyValue('--poster-blue').trim(); C.track = css.getPropertyValue('--game-track').trim(); C.muted = css.getPropertyValue('--muted-foreground').trim(); C.line = css.getPropertyValue('--border').trim(); C.pale = css.getPropertyValue('--secondary').trim();
     if (!session) { engine.draw(context, engine.init(4)); return; }
     const current = engine.init(session.seed); state.current = current;
-    let frame = 0, last = performance.now(), acc = 0, tick = 0;
+    let frame = 0, last = performance.now(), acc = 0, tick = 0, hudTick = 0;
     const cursor = { index: 0, px: null as number | null };
     const loop = (time: number) => {
       if (pausedRef.current || document.visibilityState !== 'visible') { last = time; frame = requestAnimationFrame(loop); return; }
@@ -68,7 +68,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
         advanceVideo(game, current, tickInput(input.current, cursor, tick), tick);
       }
       engine.draw(context, current);
-      if (tick % 6 === 0) { setPoints(Math.floor(current.score)); setLevel(current.level ?? 1); setLives(current.lives ?? 3); }
+      if (tick - hudTick >= 6) { hudTick = tick; setPoints(Math.floor(current.score)); setLevel(current.level ?? 1); setLives(current.lives ?? 3); }
       if (!current.over) { frame = requestAnimationFrame(loop); return; }
       const score = Math.floor(current.score); setPoints(score); setLevel(current.level ?? 1); setLives(0); setFinalLevel(current.level ?? 1); setOver(true);
       const savedBest = Number(localStorage.getItem(`utya-video-best-${game}`) ?? 0);
@@ -97,7 +97,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
     pending.current.px = x / W;
     if (tap) { e.currentTarget.setPointerCapture(e.pointerId); pending.current.tap = { x, y }; }
   };
-  return <div className="video-game-wrap">
+  return <div className="video-game-wrap" data-game-running={Boolean(session && !over && !paused)}>
     <div className="mb-3 flex items-center justify-between gap-2 border-y border-border py-3 text-xs">
       <span className="font-display text-2xl tabular-nums">{points} PTS</span>
       <span className="text-muted-foreground">LVL {level}</span>

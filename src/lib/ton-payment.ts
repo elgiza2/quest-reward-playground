@@ -1,5 +1,5 @@
 import { z } from 'zod';
-const eventsSchema=z.object({events:z.array(z.object({event_id:z.string(),timestamp:z.number(),in_progress:z.boolean(),actions:z.array(z.object({type:z.string(),status:z.string(),TonTransfer:z.object({recipient:z.object({address:z.string()}),amount:z.number().int().positive(),comment:z.string().optional()}).optional()}))}))});
+const eventsSchema=z.object({events:z.array(z.object({event_id:z.string().min(1),timestamp:z.number(),in_progress:z.boolean(),actions:z.array(z.object({type:z.string(),status:z.string(),TonTransfer:z.object({recipient:z.object({address:z.string()}),amount:z.number().int().nonnegative().safe(),comment:z.string().optional()}).optional()}))}))});
 export function matchTonPayment(body:unknown,destination:string,nano:number,comment:string,after:number):string|null {
   const parsed=eventsSchema.safeParse(body);
   if(!parsed.success) throw new Error('TON confirmation response unavailable. Purchase remains pending.');

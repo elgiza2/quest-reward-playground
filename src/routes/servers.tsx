@@ -53,7 +53,7 @@ export function ServersPage() {
     queryKey: ["manual-requests", getWebApp()?.initDataUnsafe?.user?.id ?? "signed-out"],
     queryFn: async () => {
       const history = await readRequests({ data: { initData } });
-      const pending = history.filter(request => request.kind === "horse" && request.status === "pending" && request.submitted_at);
+      const pending = history.filter(request => request.kind === "horse" && request.status === "pending");
       const request = pending[pendingCursor.current % Math.max(1, pending.length)];
       pendingCursor.current += 1;
       if (request && !busy) {
@@ -66,7 +66,7 @@ export function ServersPage() {
     },
     enabled: Boolean(initData),
     retry: false,
-    refetchInterval: query => query.state.data?.some(request => request.kind === "horse" && request.status === "pending" && request.submitted_at) ? 15000 : false,
+    refetchInterval: query => query.state.data?.some(request => request.kind === "horse" && request.status === "pending") ? 15000 : false,
     refetchOnWindowFocus: "always",
   });
   const selectedRequest = requests.data?.find(request => request.kind === "horse" && request.server_id === selectedId && ["pending", "paid"].includes(request.status));
@@ -112,9 +112,12 @@ export function ServersPage() {
           return result;
         },
       });
-      await markSubmitted({ data: { initData, requestId, reference: walletReference } });
+      try {
+        await markSubmitted({ data: { initData, requestId, reference: walletReference } });
+      } catch {
+        toast.info("Transfer sent. Checking TON directly; do not pay again.");
+      }
       toast.info("Transfer submitted. Checking TON before notifying the admin.");
-      await requests.refetch();
       await check(requestId);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Purchase not completed. Your wallet may have cancelled the transaction.");
