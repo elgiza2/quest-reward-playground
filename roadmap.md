@@ -169,4 +169,5 @@
 
 ## Running horses on Home
 - [x] Replace Home's moving geometric objects with three articulated running glass horses; preserve other screens and reduced-motion/gameplay safeguards.
-- [ ] Check moving, visible horses on phone and desktop, then publish — owner renewed publication approval after this change.
+- [x] Check moving, visible horses on phone and desktop; saved changes, build OK.
+- [ ] Publish running horses and payment/admin changes — renewed publish request was rejected in the approval card again; no publication or Telegram switch happened.
