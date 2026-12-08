@@ -10,33 +10,196 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as R101RouteImport } from './routes/101'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as ReferRouteImport } from './routes/refer'
+import { Route as ServersRouteImport } from './routes/servers'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as TonconnectManifestDotjsonRouteImport } from './routes/tonconnect-manifest[.]json'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiPublicTonconnectManifestDotjsonRouteImport } from './routes/api/public/tonconnect-manifest[.]json'
+import { Route as ApiPublicAdsPostbackRouteImport } from './routes/api/public/ads/postback'
+import { Route as ApiPublicJobsDailyPostRouteImport } from './routes/api/public/jobs/daily-post'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R101Route = R101RouteImport.update({
+  id: '/101',
+  path: '/101',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferRoute = ReferRouteImport.update({
+  id: '/refer',
+  path: '/refer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServersRoute = ServersRouteImport.update({
+  id: '/servers',
+  path: '/servers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksRoute = TasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TonconnectManifestDotjsonRoute =
+  TonconnectManifestDotjsonRouteImport.update({
+    id: '/tonconnect-manifest.json',
+    path: '/tonconnect-manifest.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTonconnectManifestDotjsonRoute =
+  ApiPublicTonconnectManifestDotjsonRouteImport.update({
+    id: '/api/public/tonconnect-manifest.json',
+    path: '/api/public/tonconnect-manifest.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAdsPostbackRoute = ApiPublicAdsPostbackRouteImport.update({
+  id: '/api/public/ads/postback',
+  path: '/api/public/ads/postback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsDailyPostRoute = ApiPublicJobsDailyPostRouteImport.update({
+  id: '/api/public/jobs/daily-post',
+  path: '/api/public/jobs/daily-post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram/webhook',
+    path: '/api/public/telegram/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/101': typeof R101Route
+  '/games': typeof GamesRoute
+  '/refer': typeof ReferRoute
+  '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
+  '/tasks': typeof TasksRoute
+  '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
+  '/wallet': typeof WalletRoute
+  '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
+  '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
+  '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/101': typeof R101Route
+  '/games': typeof GamesRoute
+  '/refer': typeof ReferRoute
+  '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
+  '/tasks': typeof TasksRoute
+  '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
+  '/wallet': typeof WalletRoute
+  '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
+  '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
+  '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/101': typeof R101Route
+  '/games': typeof GamesRoute
+  '/refer': typeof ReferRoute
+  '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
+  '/tasks': typeof TasksRoute
+  '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
+  '/wallet': typeof WalletRoute
+  '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
+  '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
+  '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/101'
+    | '/games'
+    | '/refer'
+    | '/servers'
+    | '/shop'
+    | '/tasks'
+    | '/tonconnect-manifest.json'
+    | '/wallet'
+    | '/api/public/tonconnect-manifest.json'
+    | '/api/public/ads/postback'
+    | '/api/public/jobs/daily-post'
+    | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/101'
+    | '/games'
+    | '/refer'
+    | '/servers'
+    | '/shop'
+    | '/tasks'
+    | '/tonconnect-manifest.json'
+    | '/wallet'
+    | '/api/public/tonconnect-manifest.json'
+    | '/api/public/ads/postback'
+    | '/api/public/jobs/daily-post'
+    | '/api/public/telegram/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/101'
+    | '/games'
+    | '/refer'
+    | '/servers'
+    | '/shop'
+    | '/tasks'
+    | '/tonconnect-manifest.json'
+    | '/wallet'
+    | '/api/public/tonconnect-manifest.json'
+    | '/api/public/ads/postback'
+    | '/api/public/jobs/daily-post'
+    | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  R101Route: typeof R101Route
+  GamesRoute: typeof GamesRoute
+  ReferRoute: typeof ReferRoute
+  ServersRoute: typeof ServersRoute
+  ShopRoute: typeof ShopRoute
+  TasksRoute: typeof TasksRoute
+  TonconnectManifestDotjsonRoute: typeof TonconnectManifestDotjsonRoute
+  WalletRoute: typeof WalletRoute
+  ApiPublicTonconnectManifestDotjsonRoute: typeof ApiPublicTonconnectManifestDotjsonRoute
+  ApiPublicAdsPostbackRoute: typeof ApiPublicAdsPostbackRoute
+  ApiPublicJobsDailyPostRoute: typeof ApiPublicJobsDailyPostRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +211,108 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/101': {
+      id: '/101'
+      path: '/101'
+      fullPath: '/101'
+      preLoaderRoute: typeof R101RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refer': {
+      id: '/refer'
+      path: '/refer'
+      fullPath: '/refer'
+      preLoaderRoute: typeof ReferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servers': {
+      id: '/servers'
+      path: '/servers'
+      fullPath: '/servers'
+      preLoaderRoute: typeof ServersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks': {
+      id: '/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tonconnect-manifest.json': {
+      id: '/tonconnect-manifest.json'
+      path: '/tonconnect-manifest.json'
+      fullPath: '/tonconnect-manifest.json'
+      preLoaderRoute: typeof TonconnectManifestDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tonconnect-manifest.json': {
+      id: '/api/public/tonconnect-manifest.json'
+      path: '/api/public/tonconnect-manifest.json'
+      fullPath: '/api/public/tonconnect-manifest.json'
+      preLoaderRoute: typeof ApiPublicTonconnectManifestDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ads/postback': {
+      id: '/api/public/ads/postback'
+      path: '/api/public/ads/postback'
+      fullPath: '/api/public/ads/postback'
+      preLoaderRoute: typeof ApiPublicAdsPostbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/daily-post': {
+      id: '/api/public/jobs/daily-post'
+      path: '/api/public/jobs/daily-post'
+      fullPath: '/api/public/jobs/daily-post'
+      preLoaderRoute: typeof ApiPublicJobsDailyPostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram/webhook': {
+      id: '/api/public/telegram/webhook'
+      path: '/api/public/telegram/webhook'
+      fullPath: '/api/public/telegram/webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  R101Route: R101Route,
+  GamesRoute: GamesRoute,
+  ReferRoute: ReferRoute,
+  ServersRoute: ServersRoute,
+  ShopRoute: ShopRoute,
+  TasksRoute: TasksRoute,
+  TonconnectManifestDotjsonRoute: TonconnectManifestDotjsonRoute,
+  WalletRoute: WalletRoute,
+  ApiPublicTonconnectManifestDotjsonRoute:
+    ApiPublicTonconnectManifestDotjsonRoute,
+  ApiPublicAdsPostbackRoute: ApiPublicAdsPostbackRoute,
+  ApiPublicJobsDailyPostRoute: ApiPublicJobsDailyPostRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

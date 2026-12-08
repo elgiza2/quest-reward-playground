@@ -1,0 +1,90 @@
+{
+  "source": "github",
+  "repository": "https://github.com/elgiza2/utya-miner",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start + React 19 + Tailwind v4 Telegram mini app (routes /, /games, /servers, /shop, /tasks, /refer, /wallet, /101)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Build OK, 118 tests pass, all 8 pages load with no broken images"
+    },
+    {
+      "capability": "schema",
+      "source": "supabase/migrations: stone_* and lumi_* tables, RPCs, triggers",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "lumi_* tables, RPCs and user_roles created in the connected database; unused legacy stone_*/gemston_* objects not recreated"
+    },
+    {
+      "capability": "records",
+      "source": "Previous Supabase project synljmeikscfaspdlrzt (no export in repository)",
+      "outcome": "migrate",
+      "status": "skipped",
+      "next_action": "Owner skipped the question; app starts with an empty database. Import later if exports are provided."
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Telegram WebApp initData HMAC verification (no Supabase Auth users)",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "TELEGRAM_BOT_TOKEN saved, but not yet visible to the sandbox runtime, so sign-in from Telegram is unverified"
+    },
+    {
+      "capability": "authorization",
+      "source": "lumi_telegram_roles admin rows, service-role-only tables",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Tables are service-role only; admin rows (lumi_telegram_roles / user_roles) are empty until records arrive or an admin is added"
+    },
+    {
+      "capability": "uploaded_files",
+      "source": "Lovable CDN .asset.json pointers",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "74 used media files re-uploaded to this project; 36 unused legacy pointers (unavailable from the old site) removed"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "/api/public/telegram/webhook, /api/public/ads/postback, /api/public/jobs/daily-post, tonconnect manifest",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Routes exist; TON manifest answers 200; webhook answers once the token reaches the runtime"
+    },
+    {
+      "capability": "external_providers",
+      "source": "Telegram Bot API, TON Connect, STON.fi price API, Monetag ads",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Telegram unverified; Monetag needs MONETAG_POSTBACK_SECRET; TON payments need a real wallet"
+    },
+    {
+      "capability": "schedules",
+      "source": "daily-post cron job (LOVABLE_CRON_SECRET)",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Recreate the daily-post schedule after publish"
+    },
+    {
+      "capability": "secrets",
+      "source": "TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_LABEL, MONETAG_POSTBACK_SECRET, LOVABLE_CRON_SECRET",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "TELEGRAM_BOT_TOKEN saved; MONETAG_POSTBACK_SECRET and optional TELEGRAM_BOT_LABEL missing"
+    },
+    {
+      "capability": "cutover",
+      "source": "Telegram webhook URL, TON Connect manifest URL, Monetag postback URL",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "App still points at https://utya-miner.lovable.app (old project): after publishing, set the new address in bot.ts/tonconnect.ts and move the Telegram webhook, with owner approval"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, vitest, preview",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Build, tests and pages verified; Telegram, ads and payments unverified"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+import { Address, beginCell } from '@ton/core';
+import { supabaseAdmin } from '@/integrations/supabase/client.server';
+import { COMMUNITY_CHAT, MINI_APP_URL } from './bot';
+import { readPlayer } from './lumi-identity.server';
+import { telegramCall } from './lumi-bot.server';
+import { manualPaymentComment, manualPaymentTon, type ManualPaymentKind } from './manual-requests';
+import { PAYMENT_ADDRESS } from './payments';
+import { matchTonPayment } from './ton-payment';
+
+function normalizeWallet(wallet: string) {
+  return Address.parse(wallet).toRawString();
+}
+
+function paymentTransaction(id: string, tonNano: number) {
+  const comment = manualPaymentComment(id);
+  return {
+    validUntil: Math.floor(Date.now() / 1000) + 600,
+    messages: [{
+      address: PAYMENT_ADDRESS,
+      amount: String(tonNano),
+      payload: beginCell().storeUint(0, 32).storeStringTail(comment).endCell().toBoc().toString('base64'),
+    }],
+  };
+}
+
+async function requestDetails(id: string) {
+  const { data, error } = await supabaseAdmin
+    .from('lumi_manual_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+  if (error || !data) throw new Error('Request not found.');
+  return data;
+}
+
+/** Notify the community owner and any previously verified Telegram admins. */
+async function notifyAdmins(id: string) {
+  const request = await requestDetails(id);
+  const { data: player } = await supabaseAdmin.from('lumi_players').select('first_name').eq('id', request.player_id).single();
+  const { data: roles } = await supabaseAdmin.from('lumi_telegram_roles').select('user_id').eq('role', 'admin');
+  const recipients = new Set<number>((roles ?? []).map(role => role.user_id));
+  try {
+    const administrators = await telegramCall('getChatAdministrators', { chat_id: COMMUNITY_CHAT }) as Array<{
+      status: string;
+      is_anonymous?: boolean;
+      user: { id: number };
+    }>;
+    for (const admin of administrators) {
+      if (admin.status === 'creator' && !admin.is_anonymous) recipients.add(admin.user.id);
+    }
+  } catch {
+    // The stored request remains available in /101 even if Telegram lookup fails.
+  }
+  const subject = request.kind === 'withdrawal'
+    ? `Withdrawal: ${request.amount} ${request.asset}`
+    : request.kind === 'horse'
+      ? `Horse delivery: ${request.server_id}`
+      : 'Wallet verification fee paid';
+  const lines = [
+    'New STONE manual request',
+    subject,
+    `Player: ${player?.first_name || 'Telegram player'} (${request.player_id})`,
+    `Request: ${request.id}`,
+    request.wallet_address ? `Wallet: ${request.wallet_address}` : '',
+    request.charge_id ? `TON event: ${request.charge_id}` : '',
+    request.kind === 'withdrawal' ? 'Transfer manually, then mark the request completed.' : request.kind === 'horse' ? 'Deliver the horse manually, then mark it completed.' : '',
+  ].filter(Boolean);
+  let sent = 0;
+  for (const chatId of recipients) {
+    try {
+      await telegramCall('sendMessage', {
+        chat_id: chatId,
+        text: lines.join('\n'),
+        reply_markup: { inline_keyboard: [[{ text: 'Open admin requests', web_app: { url: `${MINI_APP_URL}/101` } }]] },
+      });
+      sent += 1;
+    } catch {
+      // A bot block must not undo an on-chain payment or a reserved withdrawal.
+    }
+  }
+  return sent;
+}
+
+export async function createManualPayment(playerId: number, kind: ManualPaymentKind, serverId: string | undefined, wallet: string) {
+  const walletAddress = normalizeWallet(wallet);
+  const { state } = await readPlayer(playerId);
+  if (kind === 'fee' && state.feePaid) throw new Error('Your wallet verification is already confirmed.');
+  if (kind === 'horse' && state.serverPurchases.some(item => item.serverId === serverId)) throw new Error('This horse is already in your account.');
+  if (kind === 'horse' && !serverId) throw new Error('Choose a horse first.');
+  let query = supabaseAdmin
+    .from('lumi_manual_requests')
+    .select('*')
+    .eq('player_id', playerId)
+    .eq('kind', kind)
+    .in('status', ['pending', 'paid'])
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (kind === 'horse') query = query.eq('server_id', serverId ?? '');
+  const { data: existing, error: existingError } = await query.maybeSingle();
+  if (existingError) throw new Error('Could not check the existing payment.');
+  const tonNano = Math.round(manualPaymentTon(kind, serverId) * 1e9);
+  const request = existing ?? await (async () => {
+    const { data, error } = await supabaseAdmin.from('lumi_manual_requests').insert({
+      player_id: playerId,
+      kind,
+      server_id: kind === 'horse' ? serverId ?? null : null,
+      wallet_address: walletAddress,
+      ton_nano: tonNano,
+    }).select('*').single();
+    if (error || !data) throw new Error('Could not create the payment request.');
+    return data;
+  })();
+  return {
+    id: request.id,
+    status: request.status,
+    submitted: request.submitted_at !== null,
+    transaction: request.status === 'pending' && request.ton_nano ? paymentTransaction(request.id, request.ton_nano) : null,
+  };
+}
+
+export async function markManualPaymentSubmitted(playerId: number, requestId: string, reference: string) {
+  const { error } = await supabaseAdmin.from('lumi_manual_requests').update({
+    submitted_at: new Date().toISOString(),
+    wallet_reference: reference,
+  }).eq('id', requestId).eq('player_id', playerId).eq('status', 'pending').is('submitted_at', null);
+  if (error) throw new Error('Could not save the wallet submission. Check the request before paying again.');
+  return { ok: true };
+}
+
+export async function verifyManualPayment(playerId: number, requestId: string) {
+  const request = await requestDetails(requestId);
+  if (request.player_id !== playerId) throw new Error('Request not found.');
+  if (request.status === 'paid' || request.status === 'completed') return { status: request.status };
+  if (request.status !== 'pending' || !request.ton_nano || request.kind === 'withdrawal') throw new Error('This request is not awaiting payment.');
+  const destination = Address.parse(PAYMENT_ADDRESS).toRawString();
+  const after = Math.floor(new Date(request.created_at).getTime() / 1000) - 30;
+  const comment = manualPaymentComment(request.id);
+  let charge: string | null = null;
+  let before: string | null = null;
+  for (let page = 0; page < 20; page++) {
+    const response = await fetch(`https://tonapi.io/v2/accounts/${encodeURIComponent(destination)}/events?limit=100&start_date=${after}${before ? `&before_lt=${before}` : ''}`);
+    if (!response.ok) throw new Error(`TON confirmation unavailable (${response.status}). Your request remains pending.`);
+    const body = await response.json() as { events?: unknown[]; next_from?: number };
+    charge = matchTonPayment(body, destination, request.ton_nano, comment, after);
+    if (charge || !body.next_from || (body.events?.length ?? 0) < 100) break;
+    before = String(body.next_from);
+  }
+  if (!charge) return { status: 'pending' };
+  const { data: saved, error } = await supabaseAdmin.rpc('lumi_confirm_manual_payment', {
+    p_request: request.id,
+    p_player: playerId,
+    p_charge: charge,
+  });
+  if (error || !saved) throw new Error('Could not confirm this payment. Try again without making another transfer.');
+  await notifyAdmins(request.id);
+  return { status: 'paid' };
+}
+
+export async function listManualRequests(playerId: number) {
+  const { data, error } = await supabaseAdmin.from('lumi_manual_requests').select('*').eq('player_id', playerId).order('created_at', { ascending: false }).limit(30);
+  if (error) throw new Error('Could not load your requests.');
+  return data ?? [];
+}
+
+export async function requestWithdrawal(playerId: number, asset: 'X' | 'GRAM', wallet: string) {
+  const walletAddress = normalizeWallet(wallet);
+  const { data: id, error } = await supabaseAdmin.rpc('lumi_request_withdrawal', {
+    p_player: playerId,
+    p_asset: asset,
+    p_wallet: walletAddress,
+  });
+  if (error || !id) throw new Error(error?.message || 'Could not create the withdrawal request.');
+  await notifyAdmins(id);
+  return { id, status: 'requested' as const };
+}
+
+export async function finishManualRequest(requestId: string, resolution: 'complete' | 'reject') {
+  const { data: saved, error } = await supabaseAdmin.rpc('lumi_finish_manual_request', {
+    p_request: requestId,
+    p_resolution: resolution,
+  });
+  if (error || !saved) throw new Error('The request could not be updated. Refresh and check its current status.');
+  const request = await requestDetails(requestId);
+  try {
+    await telegramCall('sendMessage', {
+      chat_id: request.player_id,
+      text: resolution === 'complete'
+        ? request.kind === 'horse' ? 'Your STONE horse delivery has been marked completed.' : 'Your STONE withdrawal has been marked completed.'
+        : 'Your withdrawal request was rejected and the reserved balance was returned.',
+      reply_markup: { inline_keyboard: [[{ text: 'Open STONE', web_app: { url: MINI_APP_URL } }]] },
+    });
+  } catch {
+    // The database status is authoritative if a player has blocked the bot.
+  }
+  return { ok: true };
+}
