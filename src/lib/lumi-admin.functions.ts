@@ -36,7 +36,7 @@ export const adminOverview = createServerFn({ method: "POST" })
     const { data: manualRequests, error: manualRequestsError } = await supabaseAdmin
       .from("lumi_manual_requests")
       .select("*, player:lumi_players(first_name)")
-      .in("status", ["paid", "requested"])
+      .in("status", ["pending", "paid", "requested"])
       .in("kind", ["horse", "withdrawal"])
       .order("created_at")
       .limit(100);

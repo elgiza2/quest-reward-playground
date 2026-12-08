@@ -158,3 +158,11 @@
 - [x] Keep the TON approval window accessible above horse checkout and withdrawal fee windows; all nine horse and all three shop checkout tests pass, including the 0.22 TON fee and cancellation recovery.
 - [x] Verify wallet selection from all nine horses, three shop products and wallet on phone/desktop; no page errors. Read payment handlers, manifest, repeat-confirmation flow and database fulfillment rules; settled records and permissions untouched.
 - [ ] Verify real wallet approval, on-chain confirmation and Telegram launch — requires a funded player's approval and publication/switching to this project; simulated checkout tests and signed-out wallet selection do not prove a real transfer.
+
+## Wallet connection and manual admin requests
+- [ ] Diagnose the actual wallet connection failure — public manifest/icon respond 200; waits on the player's error screenshot and publication of this project for a real Telegram launch.
+- [x] Notify the admin when a horse purchase request is created, then separately after verified payment; retry failed notifications during authenticated refresh without repeating recorded successful deliveries. Pending horse purchases appear in admin with completion disabled until paid.
+- [x] Preserve manual withdrawal/horse fulfillment and verified payment requirements; 38 focused tests pass. Real notification/payment fulfillment still requires the owner's Telegram launch and wallet approval.
+- [x] Identify the current Telegram community owner: verified @HASSAWY through Telegram, with no stored additional Telegram admins.
+- [x] Send the owner the configured receiving TON wallet address.
+- [ ] Publish the completed changes and switch the bot webhook/menu and public wallet links to this project's published origin — explicitly authorized by the owner now.

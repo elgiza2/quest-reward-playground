@@ -22,6 +22,13 @@
       "when": 1796709302740,
       "tag": "0002_remove_withdrawal_ad_requirement",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796711164563,
+      "tag": "0003_manual_request_notifications",
+      "breakpoints": true
     }
   ]
 }

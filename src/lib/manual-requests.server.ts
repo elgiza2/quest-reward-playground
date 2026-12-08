@@ -6,6 +6,7 @@ import { telegramCall } from './lumi-bot.server';
 import { manualPaymentComment, manualPaymentTon, type ManualPaymentKind } from './manual-requests';
 import { PAYMENT_ADDRESS } from './payments';
 import { matchTonPayment } from './ton-payment';
+import { notificationAction, notificationPhase } from './request-notification';
 
 function normalizeWallet(wallet: string) {
   return Address.parse(wallet).toRawString();
@@ -34,8 +35,10 @@ async function requestDetails(id: string) {
 }
 
 /** Notify the community owner and any previously verified Telegram admins. */
-async function notifyAdmins(id: string) {
+async function deliverAdminNotification(id: string) {
   const request = await requestDetails(id);
+  const phase = notificationPhase(request.kind, request.status);
+  if (!phase) return 0;
   const { data: player } = await supabaseAdmin.from('lumi_players').select('first_name').eq('id', request.player_id).single();
   const { data: roles } = await supabaseAdmin.from('lumi_telegram_roles').select('user_id').eq('role', 'admin');
   const recipients = new Set<number>((roles ?? []).map(role => role.user_id));
@@ -63,22 +66,37 @@ async function notifyAdmins(id: string) {
     `Request: ${request.id}`,
     request.wallet_address ? `Wallet: ${request.wallet_address}` : '',
     request.charge_id ? `TON event: ${request.charge_id}` : '',
-    request.kind === 'withdrawal' ? 'Transfer manually, then mark the request completed.' : request.kind === 'horse' ? 'Deliver the horse manually, then mark it completed.' : '',
+    notificationAction(phase, request.kind),
   ].filter(Boolean);
   let sent = 0;
   for (const chatId of recipients) {
+    const { data: claim, error: claimError } = await supabaseAdmin.rpc('lumi_claim_request_notification', {
+      p_request: id, p_phase: phase, p_recipient: chatId,
+    });
+    if (claimError || !claim) continue;
     try {
       await telegramCall('sendMessage', {
         chat_id: chatId,
         text: lines.join('\n'),
         reply_markup: { inline_keyboard: [[{ text: 'Open admin requests', web_app: { url: `${MINI_APP_URL}/101` } }]] },
       });
+      await supabaseAdmin.from('lumi_request_notifications').update({ sent_at: new Date().toISOString() })
+        .eq('request_id', id).eq('phase', phase).eq('recipient_id', chatId).eq('claim_token', claim);
       sent += 1;
     } catch {
-      // A bot block must not undo an on-chain payment or a reserved withdrawal.
+      await supabaseAdmin.from('lumi_request_notifications').update({ claimed_at: null, claim_token: null })
+        .eq('request_id', id).eq('phase', phase).eq('recipient_id', chatId).eq('claim_token', claim).is('sent_at', null);
     }
   }
   return sent;
+}
+
+async function notifyAdmins(id: string) {
+  try { return await deliverAdminNotification(id); }
+  catch (error) {
+    console.error('Manual request notification remains pending', error instanceof Error ? error.message : 'Delivery failed');
+    return 0;
+  }
 }
 
 export async function createManualPayment(playerId: number, kind: ManualPaymentKind, serverId: string | undefined, wallet: string) {
@@ -119,6 +137,7 @@ export async function createManualPayment(playerId: number, kind: ManualPaymentK
     if (error || !data) throw new Error('Could not create the payment request.');
     return data;
   })();
+  if (kind === 'horse') await notifyAdmins(request.id);
   return {
     id: request.id,
     status: request.status,
@@ -139,7 +158,10 @@ export async function markManualPaymentSubmitted(playerId: number, requestId: st
 export async function verifyManualPayment(playerId: number, requestId: string) {
   const request = await requestDetails(requestId);
   if (request.player_id !== playerId) throw new Error('Request not found.');
-  if (request.status === 'paid' || request.status === 'completed') return { status: request.status };
+  if (request.status === 'paid' || request.status === 'completed') {
+    if (request.status === 'paid') await notifyAdmins(request.id);
+    return { status: request.status };
+  }
   if (request.status !== 'pending' || !request.ton_nano || request.kind === 'withdrawal') throw new Error('This request is not awaiting payment.');
   const destination = Address.parse(PAYMENT_ADDRESS).toRawString();
   const after = Math.floor(new Date(request.created_at).getTime() / 1000) - 30;
@@ -168,6 +190,9 @@ export async function verifyManualPayment(playerId: number, requestId: string) {
 export async function listManualRequests(playerId: number) {
   const { data, error } = await supabaseAdmin.from('lumi_manual_requests').select('*').eq('player_id', playerId).order('created_at', { ascending: false }).limit(30);
   if (error) throw new Error('Could not load your requests.');
+  for (const request of (data ?? []).filter(row => notificationPhase(row.kind, row.status)).slice(0, 5)) {
+    try { await notifyAdmins(request.id); } catch { /* Retry on the next authenticated refresh. */ }
+  }
   return data ?? [];
 }
 
